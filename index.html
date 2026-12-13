@@ -1,0 +1,750 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<link rel="manifest" href="manifest.json" />
+<meta name="theme-color" content="#0B1224" />
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ዳዲሾ Solar System Lab • የዳዲሾ የሥርዓተ ፀሐይ ቤተ-ሙከራ</title>
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background: #040711;
+      color: #F8FAFC;
+      min-height: 100vh;
+    }
+    header {
+      background: #0B1224;
+      border-bottom: 1px solid #1E293B;
+      padding: 12px 20px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.15rem;
+      color: #38BDF8;
+    }
+    .sub-age {
+      font-size: 0.86rem;
+      color: #94A3B8;
+      margin-top: 2px;
+    }
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+    .badge {
+      background: #1E293B;
+      border: 1px solid #334155;
+      color: #FACC15;
+      padding: 7px 12px;
+      border-radius: 999px;
+      font-weight: 800;
+      font-size: 0.88rem;
+    }
+    button {
+      font-family: inherit;
+      border: none;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-weight: 800;
+      font-size: 0.86rem;
+      cursor: pointer;
+    }
+    button:active { transform: scale(0.98); }
+    .btn-cyan { background: #38BDF8; color: #040711; }
+    .btn-gold { background: #FACC15; color: #040711; }
+    .btn-green { background: #22C55E; color: #052E16; }
+    .btn-dark { background: #172038; color: #F8FAFC; border: 1px solid #334155; }
+
+    .app-shell {
+      max-width: 1220px;
+      margin: 0 auto;
+      padding: 14px 18px 28px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    .sim-box {
+      position: relative;
+      background: radial-gradient(circle at 50% 45%, #132146 0%, #060A17 65%, #03050C 100%);
+      border: 1px solid #1E293B;
+      border-radius: 22px;
+      overflow: hidden;
+      height: 400px;
+    }
+    canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: pointer;
+    }
+    .sim-hud {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 12px;
+      background: rgba(11, 18, 36, 0.9);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 14px;
+      padding: 8px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.82rem;
+    }
+    .hud-group {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      color: #CBD5E1;
+      font-weight: 700;
+    }
+    input[type="range"] {
+      width: 110px;
+      accent-color: #38BDF8;
+      cursor: pointer;
+    }
+
+    .selector-row {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-bottom: 4px;
+    }
+    .planet-pill {
+      flex: 0 0 auto;
+      background: #0B1224;
+      color: #E2E8F0;
+      border: 1px solid #334155;
+      border-radius: 12px;
+      padding: 8px 12px;
+      font-size: 0.85rem;
+      font-weight: 800;
+    }
+    .planet-pill.active {
+      background: #0284C7;
+      border-color: #7DD3FC;
+      color: #FFFFFF;
+    }
+
+    .info-card {
+      background: #0B1224;
+      border: 1px solid #1E293B;
+      border-radius: 20px;
+      padding: 18px 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .info-head {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .info-head h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #FACC15;
+    }
+    .info-sub {
+      color: #94A3B8;
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+    .desc-en { margin: 0; font-size: 1rem; line-height: 1.5; color: #F8FAFC; }
+    .desc-am { margin: 0; font-size: 1rem; line-height: 1.6; color: #BAE6FD; }
+
+    .metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 16px;
+      background: #040711;
+      border-radius: 14px;
+      padding: 10px 14px;
+      font-size: 0.88rem;
+    }
+    .metrics span { color: #94A3B8; }
+    .metrics strong { color: #38BDF8; margin-left: 4px; }
+
+    .quiz-card {
+      display: none;
+      background: #0B1224;
+      border: 1px solid #1E293B;
+      border-radius: 20px;
+      padding: 18px 20px;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .q-en { font-size: 1.05rem; font-weight: 800; color: #FACC15; }
+    .q-am { font-size: 1.02rem; font-weight: 700; color: #BAE6FD; }
+    .opts-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .opt {
+      flex: 1 1 200px;
+      background: #172038;
+      color: #F8FAFC;
+      border: 1px solid #475569;
+      padding: 11px 14px;
+      text-align: left;
+    }
+    .opt.ok { background: #15803D; border-color: #4ADE80; }
+    .opt.no { background: #B91C1C; border-color: #F87171; }
+    .q-result { font-weight: 800; color: #4ADE80; min-height: 22px; }
+    .log-line {
+      background: #0B1224;
+      border: 1px solid #1E293B;
+      border-radius: 12px;
+      padding: 8px 14px;
+      font-size: 0.82rem;
+      color: #94A3B8;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>ዳዲሾ Solar System Lab • የዳዲሾ የሥርዓተ ፀሐይ ቤተ-ሙከራ</h1>
+      <div class="sub-age">For ~10 Yrs • ለ10 ዓመት አካባቢ (ዳዲሾ)</div>
+    </div>
+    <div class="top-bar">
+      <div class="badge">⭐ <span id="scoreVal">0</span></div>
+      <button type="button" class="btn-cyan" id="modeBtn">Quiz • ጥያቄ</button>
+      <button type="button" class="btn-gold" id="voiceBtn">🔊 Voice: ON</button>
+    </div>
+  </header>
+
+  <div class="app-shell">
+    <div class="sim-box">
+      <canvas id="simCanvas" width="900" height="400"></canvas>
+      <div class="sim-hud">
+        <div class="hud-group">
+          <button type="button" class="btn-dark" id="playPauseBtn">⏸ Pause • አቁም</button>
+          <button type="button" class="btn-dark" id="trailsBtn">✨ Trails: ON</button>
+          <span id="frameBadge" style="color:#38BDF8;">Orbit Steps: 0</span>
+        </div>
+        <div class="hud-group">
+          <span>Speed • ፍጥነት:</span>
+          <input type="range" id="speedSlider" min="0.2" max="3" step="0.1" value="1" />
+          <span id="speedLabel">1.0x</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="selector-row" id="planetBar"></div>
+
+    <div class="info-card" id="lessonBox">
+      <div class="info-head">
+        <div>
+          <h2 id="pTitle">Earth • መሬት</h2>
+          <div class="info-sub" id="pSub">3rd Planet from the Sun • 3ኛ ፕላኔት ከፀሐይ</div>
+        </div>
+        <button type="button" class="btn-green" id="speakLessonBtn">🔊 Speak Lecture • ትምህርቱን አሰማ</button>
+      </div>
+      <p class="desc-en" id="pEn"></p>
+      <p class="desc-am" id="pAm"></p>
+      <div class="metrics">
+        <div><span>Distance • ርቀት:</span><strong id="mDist">149.6M km</strong></div>
+        <div><span>Moons • ጨረቃዎች:</span><strong id="mMoons">1</strong></div>
+        <div><span>Orbit Speed • የምሕዋር ፍጥነት:</span><strong id="mSpeed">29.8 km/s</strong></div>
+      </div>
+    </div>
+
+    <div class="quiz-card" id="quizBox">
+      <div class="info-head">
+        <div>
+          <div class="q-en" id="qEn"></div>
+          <div class="q-am" id="qAm"></div>
+        </div>
+        <button type="button" class="btn-green" id="speakQBtn">🔊 Read Question • ጥያቄውን አንብብ</button>
+      </div>
+      <div class="opts-grid" id="qOpts"></div>
+      <div class="info-head">
+        <div class="q-result" id="qResult"></div>
+        <button type="button" class="btn-cyan" id="nextQBtn">Next • ቀጣይ ➔</button>
+      </div>
+    </div>
+
+    <div class="log-line" id="logLine">Starting simulation...</div>
+  </div>
+
+  <script>
+    window.onerror = function (msg, url, line) {
+      var el = document.getElementById('logLine');
+      if (el) el.textContent = 'Error (line ' + line + '): ' + msg;
+    };
+
+    (function () {
+      var BODIES = [
+        {
+          en: 'Sun', am: 'ፀሐይ', sub: 'Star at Center • የሥርዓተ ፀሐይ ማዕከል ኮከብ',
+          core: '#FEF08A', edge: '#EA580C', rgb: '251, 146, 60',
+          radius: 16, orbitRatio: 0, vel: 0.015, rings: false,
+          dist: '0 km', moons: '8 Planets • 8 ፕላኔቶች', orbSpeed: '—',
+          factEn: 'The Sun is a glowing star containing 99.86% of all mass in our Solar System.',
+          factAm: 'ፀሐይ የሥርዓተ ፀሐይ 99.86% ክብደት የምትይዝ የሚያበራ ኮከብ ናት።'
+        },
+        {
+          en: 'Mercury', am: 'ሜርኩሪ', sub: '1st Planet • 1ኛ ፕላኔት',
+          core: '#E7E5E4', edge: '#78716C', rgb: '168, 162, 158',
+          radius: 5, orbitRatio: 0.14, vel: 0.045, rings: false,
+          dist: '57.9M km', moons: '0', orbSpeed: '47.4 km/s',
+          factEn: 'Mercury orbits the Sun in just 88 Earth days—faster than any other planet.',
+          factAm: 'ሜርኩሪ ፀሐይን በ88 የመሬት ቀናት ትዞራለች፤ ከሁሉም ፕላኔቶች በፍጥነት ትዞራለች።'
+        },
+        {
+          en: 'Venus', am: 'ቬነስ', sub: '2nd Planet • 2ኛ ፕላኔት',
+          core: '#FEF9C3', edge: '#CA8A04', rgb: '253, 224, 71',
+          radius: 7, orbitRatio: 0.22, vel: 0.032, rings: false,
+          dist: '108.2M km', moons: '0', orbSpeed: '35.0 km/s',
+          factEn: 'Thick clouds trap heat on Venus, making it the hottest planet in the Solar System.',
+          factAm: 'ወፍራም ደመናዎች በቬነስ ላይ ሙቀት ስለሚይዙ በሥርዓተ ፀሐይ በጣም ሞቃት ፕላኔት ናት።'
+        },
+        {
+          en: 'Earth', am: 'መሬት', sub: '3rd Planet • 3ኛ ፕላኔት',
+          core: '#7DD3FC', edge: '#1D4ED8', rgb: '56, 189, 248',
+          radius: 7.5, orbitRatio: 0.31, vel: 0.024, rings: false,
+          dist: '149.6M km', moons: '1', orbSpeed: '29.8 km/s',
+          factEn: 'Earth orbits in the habitable zone with liquid water and protective air.',
+          factAm: 'መሬት ፈሳሽ ውሃ እና መከላከያ ከባቢ አየር ያላት የምንኖርባት ፕላኔት ናት።'
+        },
+        {
+          en: 'Mars', am: 'ማርስ', sub: '4th Planet • 4ኛ ፕላኔት',
+          core: '#FCA5A5', edge: '#B91C1C', rgb: '239, 68, 68',
+          radius: 6, orbitRatio: 0.40, vel: 0.019, rings: false,
+          dist: '227.9M km', moons: '2', orbSpeed: '24.1 km/s',
+          factEn: 'Iron oxide dust gives Mars its reddish color, and it hosts giant volcanoes and canyons.',
+          factAm: 'የብረት ኦክሳይድ አቧራ ማርስን ቀይ ያደርጋታል፤ ትላልቅ እሳተ ገሞራዎችም አሏት።'
+        },
+        {
+          en: 'Jupiter', am: 'ጁፒተር', sub: '5th Planet • 5ኛ ፕላኔት',
+          core: '#FDE68A', edge: '#B45309', rgb: '245, 158, 11',
+          radius: 12, orbitRatio: 0.52, vel: 0.013, rings: false,
+          dist: '778.5M km', moons: '95', orbSpeed: '13.1 km/s',
+          factEn: 'Jupiter is a massive gas giant with swirling cloud bands and dozens of moons.',
+          factAm: 'ጁፒተር በደመና ቀለበቶች እና በብዙ ጨረቃዎች የተከበበች ግዙፍ ፕላኔት ናት።'
+        },
+        {
+          en: 'Saturn', am: 'ሳተርን', sub: '6th Planet • 6ኛ ፕላኔት',
+          core: '#FEF08A', edge: '#A16207', rgb: '234, 179, 8',
+          radius: 10, orbitRatio: 0.64, vel: 0.0095, rings: true,
+          dist: '1.43B km', moons: '146', orbSpeed: '9.7 km/s',
+          factEn: 'Saturn is famous for its bright rings made of ice chunks and rocky debris.',
+          factAm: 'ሳተርን ከበረዶ እና ከድንጋይ በተሠሩ ደማቅ ቀለበቶቿ ትታወቃለች።'
+        },
+        {
+          en: 'Uranus', am: 'ዩራነስ', sub: '7th Planet • 7ኛ ፕላኔት',
+          core: '#A5F3FC', edge: '#0E7490', rgb: '34, 211, 238',
+          radius: 8, orbitRatio: 0.75, vel: 0.007, rings: false,
+          dist: '2.87B km', moons: '28', orbSpeed: '6.8 km/s',
+          factEn: 'Uranus rotates on its side at a tilt near 98 degrees as it circles the Sun.',
+          factAm: 'ዩራነስ ወደ ጎን ተጋድማ (በ98 ዲግሪ አካባቢ) ፀሐይን ትዞራለች።'
+        },
+        {
+          en: 'Neptune', am: 'ኔፕቱን', sub: '8th Planet • 8ኛ ፕላኔት',
+          core: '#93C5FD', edge: '#1E40AF', rgb: '59, 130, 246',
+          radius: 8, orbitRatio: 0.86, vel: 0.0052, rings: false,
+          dist: '4.50B km', moons: '16', orbSpeed: '5.4 km/s',
+          factEn: 'Neptune is the farthest major planet from the Sun, swept by strong icy winds.',
+          factAm: 'ኔፕቱን ከፀሐይ በጣም የራቀች ፕላኔት ስትሆን ኃይለኛ ነፋሶች ይነፍሱባታል።'
+        }
+      ];
+
+      var QUESTIONS = [
+        {
+          qEn: 'Which planet has bright rings made of ice chunks and rock?',
+          qAm: 'ከበረዶ እና ከድንጋይ የተሠሩ ደማቅ ቀለበቶች ያሏት ፕላኔት ማን ናት?',
+          opts: ['Saturn • ሳተርን', 'Mars • ማርስ', 'Mercury • ሜርኩሪ'],
+          ans: 0,
+          okEn: 'Great job, Dadisho! Saturn has famous icy rings.',
+          okAm: 'በጣም ጥሩ ዳዲሾ! ሳተርን የበረዶ ቀለበቶች አሏት።'
+        },
+        {
+          qEn: 'Which planet is the hottest because thick clouds trap heat?',
+          qAm: 'ወፍራም ደመናዎች ሙቀት ስለሚይዙ በጣም ሞቃት የሆነችው ፕላኔት ማን ናት?',
+          opts: ['Neptune • ኔፕቱን', 'Venus • ቬነስ', 'Uranus • ዩራነስ'],
+          ans: 1,
+          okEn: 'Spot on, Dadisho! Venus traps heat with thick clouds.',
+          okAm: 'ትክክል ዳዲሾ! ቬነስ በደመና ሙቀት ትይዛለች።'
+        },
+        {
+          qEn: 'Which planet completes an orbit around the Sun fastest (88 Earth days)?',
+          qAm: 'ፀሐይን በ88 ቀናት በፍጥነት የምትዞረው ፕላኔት ማን ናት?',
+          opts: ['Jupiter • ጁፒተር', 'Earth • መሬት', 'Mercury • ሜርኩሪ'],
+          ans: 2,
+          okEn: 'Awesome, Dadisho! Mercury has the shortest orbit.',
+          okAm: 'ጎበዝ ዳዲሾ! ሜርኩሪ በ88 ቀናት ትዞራለች።'
+        }
+      ];
+
+      var STARS = [
+        { x: 0.08, y: 0.14, s: 1.5 }, { x: 0.19, y: 0.32, s: 1.1 },
+        { x: 0.28, y: 0.11, s: 1.6 }, { x: 0.41, y: 0.22, s: 1.2 },
+        { x: 0.63, y: 0.15, s: 1.5 }, { x: 0.76, y: 0.29, s: 1.2 },
+        { x: 0.89, y: 0.18, s: 1.7 }, { x: 0.92, y: 0.58, s: 1.2 },
+        { x: 0.14, y: 0.74, s: 1.4 }, { x: 0.33, y: 0.86, s: 1.1 },
+        { x: 0.57, y: 0.84, s: 1.5 }, { x: 0.81, y: 0.79, s: 1.3 }
+      ];
+
+      var selected = 3;
+      var running = true;
+      var showTrails = true;
+      var speedMult = 1;
+      var voiceOn = true;
+      var quizMode = false;
+      var qIdx = 0;
+      var score = 0;
+      var stepCount = 0;
+      var angles = [];
+      var trails = [];
+      var screenPos = [];
+
+      for (var k = 0; k < BODIES.length; k++) {
+        angles.push(k * 0.8);
+        trails.push([]);
+        screenPos.push({ x: 0, y: 0, r: 16 });
+      }
+
+      var canvas = document.getElementById('simCanvas');
+      var ctx = canvas.getContext('2d');
+
+      function setLog(text) {
+        var el = document.getElementById('logLine');
+        if (el) el.textContent = text;
+      }
+
+      function findVoiceByPrefix(voices, prefix) {
+        for (var i = 0; i < voices.length; i++) {
+          var lang = voices[i] && voices[i].lang ? voices[i].lang.toLowerCase() : '';
+          if (lang.indexOf(prefix) === 0) return voices[i];
+        }
+        return null;
+      }
+
+      function say(enText, amText) {
+        if (!voiceOn) return;
+        try {
+          if (!window.speechSynthesis) return;
+          window.speechSynthesis.cancel();
+          var voices = window.speechSynthesis.getVoices() || [];
+          var enV = findVoiceByPrefix(voices, 'en');
+          var amV = findVoiceByPrefix(voices, 'am');
+
+          var uEn = new SpeechSynthesisUtterance(enText);
+          uEn.lang = 'en-US';
+          if (enV) uEn.voice = enV;
+
+          var uAm = new SpeechSynthesisUtterance(amText);
+          uAm.lang = 'am-ET';
+          if (amV) uAm.voice = amV;
+
+          window.speechSynthesis.speak(uEn);
+          window.speechSynthesis.speak(uAm);
+        } catch (err) {}
+      }
+
+      function speakSelected() {
+        var b = BODIES[selected];
+        say(b.en + '. ' + b.factEn, b.am + '። ' + b.factAm);
+      }
+
+      function syncCanvasSize() {
+        var w = canvas.clientWidth || 900;
+        var h = canvas.clientHeight || 400;
+        if (canvas.width !== w || canvas.height !== h) {
+          canvas.width = w;
+          canvas.height = h;
+          for (var i = 0; i < BODIES.length; i++) {
+            trails[i] = [];
+          }
+        }
+      }
+
+      function renderSimulation() {
+        syncCanvasSize();
+        var w = canvas.width;
+        var h = canvas.height;
+        var cx = w / 2;
+        var cy = h / 2;
+        var maxOrb = Math.max(60, Math.min(w, h) * 0.44);
+
+        ctx.clearRect(0, 0, w, h);
+
+        for (var s = 0; s < STARS.length; s++) {
+          var st = STARS[s];
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(248, 250, 252, 0.7)';
+          ctx.arc(st.x * w, st.y * h, st.s, 0, Math.PI * 2);
+          ctx.fill();
+        }
+
+        if (running) {
+          stepCount += 1;
+          var badge = document.getElementById('frameBadge');
+          if (badge) badge.textContent = 'Orbit Steps: ' + stepCount;
+        }
+
+        for (var i = 0; i < BODIES.length; i++) {
+          var b = BODIES[i];
+          var orbR = b.orbitRatio * maxOrb;
+
+          if (orbR > 0) {
+            ctx.beginPath();
+            ctx.strokeStyle = i === selected ? 'rgba(56, 189, 248, 0.85)' : 'rgba(148, 163, 184, 0.24)';
+            ctx.lineWidth = i === selected ? 2.4 : 1.1;
+            ctx.arc(cx, cy, orbR, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          if (running && orbR > 0) {
+            angles[i] += b.vel * speedMult;
+          }
+
+          var px = cx + Math.cos(angles[i]) * orbR;
+          var py = cy + Math.sin(angles[i]) * orbR;
+          var pr = b.radius;
+
+          if (orbR > 0 && showTrails && running) {
+            trails[i].push({ x: px, y: py });
+            if (trails[i].length > 24) trails[i].shift();
+          }
+
+          if (showTrails && trails[i].length > 1) {
+            for (var t = 1; t < trails[i].length; t++) {
+              var alpha = ((t / trails[i].length) * 0.5).toFixed(2);
+              ctx.beginPath();
+              ctx.strokeStyle = 'rgba(' + b.rgb + ', ' + alpha + ')';
+              ctx.lineWidth = Math.max(1.5, pr * 0.45);
+              ctx.moveTo(trails[i][t - 1].x, trails[i][t - 1].y);
+              ctx.lineTo(trails[i][t].x, trails[i][t].y);
+              ctx.stroke();
+            }
+          }
+
+          screenPos[i] = { x: px, y: py, r: Math.max(18, pr + 9) };
+
+          ctx.beginPath();
+          ctx.fillStyle = 'rgba(' + b.rgb + ', 0.22)';
+          ctx.arc(px, py, pr * 2.1, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (b.rings) {
+            ctx.beginPath();
+            ctx.strokeStyle = 'rgba(253, 224, 71, 0.8)';
+            ctx.lineWidth = 2.5;
+            ctx.ellipse(px, py, pr * 2.1, pr * 0.6, -0.35, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+
+          ctx.beginPath();
+          ctx.fillStyle = b.core;
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.fill();
+
+          ctx.beginPath();
+          ctx.strokeStyle = b.edge;
+          ctx.lineWidth = 2;
+          ctx.arc(px, py, pr, 0, Math.PI * 2);
+          ctx.stroke();
+
+          if (i === selected) {
+            ctx.beginPath();
+            ctx.strokeStyle = '#FACC15';
+            ctx.lineWidth = 2.5;
+            ctx.arc(px, py, pr + 5, 0, Math.PI * 2);
+            ctx.stroke();
+          }
+        }
+      }
+
+      canvas.addEventListener('click', function (ev) {
+        var rect = canvas.getBoundingClientRect();
+        var scaleX = canvas.width / Math.max(1, rect.width);
+        var scaleY = canvas.height / Math.max(1, rect.height);
+        var clickX = (ev.clientX - rect.left) * scaleX;
+        var clickY = (ev.clientY - rect.top) * scaleY;
+
+        var bestIdx = -1;
+        var bestDist = Infinity;
+        for (var i = 0; i < screenPos.length; i++) {
+          var dx = clickX - screenPos[i].x;
+          var dy = clickY - screenPos[i].y;
+          var dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist <= screenPos[i].r && dist < bestDist) {
+            bestDist = dist;
+            bestIdx = i;
+          }
+        }
+
+        if (bestIdx !== -1) {
+          selectBody(bestIdx, true);
+          setLog('Clicked in orbit: ' + BODIES[bestIdx].en + ' • ' + BODIES[bestIdx].am);
+        }
+      });
+
+      function renderBar() {
+        var bar = document.getElementById('planetBar');
+        bar.innerHTML = '';
+        for (var idx = 0; idx < BODIES.length; idx++) {
+          (function (i) {
+            var b = BODIES[i];
+            var btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'planet-pill' + (i === selected ? ' active' : '');
+            btn.textContent = b.en + ' • ' + b.am;
+            btn.addEventListener('click', function () {
+              selectBody(i, true);
+              setLog('Selected: ' + b.en + ' • ' + b.am);
+            });
+            bar.appendChild(btn);
+          })(idx);
+        }
+      }
+
+      function renderLesson() {
+        var b = BODIES[selected];
+        document.getElementById('pTitle').textContent = b.en + ' • ' + b.am;
+        document.getElementById('pSub').textContent = b.sub;
+        document.getElementById('pEn').textContent = b.factEn;
+        document.getElementById('pAm').textContent = b.factAm;
+        document.getElementById('mDist').textContent = b.dist;
+        document.getElementById('mMoons').textContent = b.moons;
+        document.getElementById('mSpeed').textContent = b.orbSpeed;
+      }
+
+      function selectBody(idx, shouldSpeak) {
+        selected = idx;
+        setQuiz(false, false);
+        renderBar();
+        renderLesson();
+        renderSimulation();
+        if (shouldSpeak) speakSelected();
+      }
+
+      function renderQuiz(shouldSpeak) {
+        var q = QUESTIONS[qIdx % QUESTIONS.length];
+        document.getElementById('qEn').textContent = q.qEn;
+        document.getElementById('qAm').textContent = q.qAm;
+        document.getElementById('qResult').textContent = '';
+
+        var wrap = document.getElementById('qOpts');
+        wrap.innerHTML = '';
+        for (var i = 0; i < q.opts.length; i++) {
+          (function (optIndex) {
+            var b = document.createElement('button');
+            b.type = 'button';
+            b.className = 'opt';
+            b.textContent = q.opts[optIndex];
+            b.addEventListener('click', function () {
+              if (optIndex === q.ans) {
+                b.className = 'opt ok';
+                score += 1;
+                document.getElementById('scoreVal').textContent = String(score);
+                document.getElementById('qResult').textContent = '⭐ ' + q.okEn + ' • ' + q.okAm;
+                say(q.okEn, q.okAm);
+                setLog('Correct! Score: ' + score);
+              } else {
+                b.className = 'opt no';
+                document.getElementById('qResult').textContent = 'Try again • እንደገና ይሞክሩ';
+                say('Try again, Dadisho.', 'እንደገና ይሞክሩ ዳዲሾ።');
+                setLog('Try another answer • ሌላ መልስ ይሞክሩ');
+              }
+            });
+            wrap.appendChild(b);
+          })(i);
+        }
+
+        if (shouldSpeak) say(q.qEn, q.qAm);
+      }
+
+      function setQuiz(enable, shouldSpeak) {
+        quizMode = enable;
+        document.getElementById('lessonBox').style.display = enable ? 'none' : 'flex';
+        document.getElementById('quizBox').style.display = enable ? 'flex' : 'none';
+        document.getElementById('modeBtn').textContent = enable ? 'Explore • ፕላኔቶች' : 'Quiz • ጥያቄ';
+        if (enable) {
+          renderQuiz(shouldSpeak);
+        } else if (shouldSpeak) {
+          speakSelected();
+        }
+      }
+
+      document.getElementById('playPauseBtn').addEventListener('click', function () {
+        running = !running;
+        this.textContent = running ? '⏸ Pause • አቁም' : '▶ Play • አጫውት';
+        setLog(running ? 'Orbits running' : 'Orbits paused');
+      });
+
+      document.getElementById('trailsBtn').addEventListener('click', function () {
+        showTrails = !showTrails;
+        if (!showTrails) {
+          for (var i = 0; i < trails.length; i++) trails[i] = [];
+        }
+        this.textContent = showTrails ? '✨ Trails: ON' : '✨ Trails: OFF';
+        setLog(showTrails ? 'Orbit trails ON' : 'Orbit trails OFF');
+      });
+
+      document.getElementById('speedSlider').addEventListener('input', function () {
+        speedMult = parseFloat(this.value) || 1;
+        document.getElementById('speedLabel').textContent = speedMult.toFixed(1) + 'x';
+        setLog('Orbit speed: ' + speedMult.toFixed(1) + 'x');
+      });
+
+      document.getElementById('speakLessonBtn').addEventListener('click', function () {
+        speakSelected();
+        setLog('Speaking lecture for ' + BODIES[selected].en);
+      });
+
+      document.getElementById('speakQBtn').addEventListener('click', function () {
+        var q = QUESTIONS[qIdx % QUESTIONS.length];
+        say(q.qEn, q.qAm);
+        setLog('Reading quiz question');
+      });
+
+      document.getElementById('modeBtn').addEventListener('click', function () {
+        setQuiz(!quizMode, true);
+        setLog(quizMode ? 'Quiz mode active' : 'Explore mode active');
+      });
+
+      document.getElementById('nextQBtn').addEventListener('click', function () {
+        qIdx += 1;
+        renderQuiz(true);
+        setLog('Next question loaded');
+      });
+
+      document.getElementById('voiceBtn').addEventListener('click', function () {
+        voiceOn = !voiceOn;
+        this.textContent = voiceOn ? '🔊 Voice: ON' : '🔇 Voice: OFF';
+        setLog(voiceOn ? 'Voice ON' : 'Voice OFF');
+      });
+
+      renderBar();
+      renderLesson();
+      renderSimulation();
+      setLog('Simulation running • ማስመሰያው በመስራት ላይ ነው');
+      setInterval(renderSimulation, 33);
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', function () {
+    navigator.serviceWorker.register('./sw.js').catch(function () {});
+  });
+}
+    })();
+  </script>
+</body>
+</html>

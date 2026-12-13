@@ -1,0 +1,23 @@
+{
+  "name": "ዳዲሾ Solar System Lab • የዳዲሾ የሥርዓተ ፀሐይ ቤተ-ሙከራ",
+  "short_name": "ዳዲሾ Space",
+  "description": "Bilingual English & Amharic Solar System simulation and quiz for ~10-year-olds.",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#040711",
+  "theme_color": "#0B1224",
+  "icons": [
+    {
+      "src": "icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
